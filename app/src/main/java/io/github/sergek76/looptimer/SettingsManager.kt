@@ -5,6 +5,11 @@ import android.content.res.Resources
 import android.media.RingtoneManager
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.provider.Settings
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.map
 
 enum class DisplayMode {
     CLASSIC,
@@ -54,6 +59,14 @@ class SettingsManager(context: Context) {
     // Идущая сессия таймера — на случай, если Android перезапустит процесс приложения
     private val sessionPrefs = context.getSharedPreferences("loop_timer_session", Context.MODE_PRIVATE)
 
+    val bootCount: Int? by lazy {
+        try {
+            Settings.Global.getInt(appContext.contentResolver, Settings.Global.BOOT_COUNT, -1).takeIf { it >= 0 }
+        } catch (_: SecurityException) {
+            null
+        }
+    }
+
     fun saveSession(s: SavedSession) {
         sessionPrefs.edit()
             .putLong("interval", s.intervalMs)
@@ -67,6 +80,7 @@ class SettingsManager(context: Context) {
             .putLong("walk_start", s.walkStartElapsed ?: -1L)
             .putLong("walk_start_epoch", s.walkStartEpochMs ?: -1L)
             .putLong("saved_at_epoch", s.savedAtEpochMs)
+            .putInt("boot_count", s.bootCount ?: -1)
             .apply()
     }
 
@@ -83,7 +97,8 @@ class SettingsManager(context: Context) {
             savedAtElapsed = sessionPrefs.getLong("saved_at", 0L),
             walkStartElapsed = sessionPrefs.getLong("walk_start", -1L).takeIf { it >= 0L },
             walkStartEpochMs = sessionPrefs.getLong("walk_start_epoch", -1L).takeIf { it >= 0L },
-            savedAtEpochMs = sessionPrefs.getLong("saved_at_epoch", 0L)
+            savedAtEpochMs = sessionPrefs.getLong("saved_at_epoch", 0L),
+            bootCount = sessionPrefs.getInt("boot_count", -1).takeIf { it >= 0 }
         )
     }
 
@@ -195,6 +210,15 @@ class SettingsManager(context: Context) {
 
     fun loadWalks(): List<Walk> = parseWalks(walkPrefs.getString("walks", null))
 
+    fun observeWalks() = callbackFlow {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "walks" || key == null) trySend(Unit)
+        }
+        walkPrefs.registerOnSharedPreferenceChangeListener(listener)
+        trySend(Unit)
+        awaitClose { walkPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate().map { loadWalks() }
+
     fun addWalk(w: Walk) {
         walkPrefs.edit().putString("walks", serializeWalks(loadWalks() + w)).apply()
     }
@@ -260,7 +284,11 @@ class SettingsManager(context: Context) {
         return try {
             val uri = Uri.parse(uriStr)
             val rt = RingtoneManager.getRingtone(context, uri)
-            val title = rt?.getTitle(context)
+            val title = try {
+                rt?.getTitle(context)
+            } finally {
+                rt?.stop()
+            }
             if (!title.isNullOrBlank()) {
                 title
             } else {

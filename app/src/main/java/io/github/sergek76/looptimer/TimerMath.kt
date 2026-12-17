@@ -16,7 +16,8 @@ data class SavedSession(
     val savedAtElapsed: Long,
     val walkStartElapsed: Long? = null,
     val walkStartEpochMs: Long? = null,
-    val savedAtEpochMs: Long = 0L
+    val savedAtEpochMs: Long = 0L,
+    val bootCount: Int? = null
 )
 
 enum class RestoreState { COUNTING, PAUSED, WAITING_OK, LAP_ENDED_WHILE_AWAY, WALKING }
@@ -31,9 +32,14 @@ internal fun shiftAfterPause(lapStart: Long, accumulatedPausedMs: Long, pausedAt
     return (lapStart + pause) to (accumulatedPausedMs + pause)
 }
 
-/** Сессию можно поднять, если она есть и телефон не перезагружался (часы не пошли с нуля). */
-internal fun canRestore(saved: SavedSession?, now: Long): Boolean =
-    saved != null && saved.intervalMs > 0L && now >= saved.savedAtElapsed
+/** При отсутствии счётчика сравниваем оценку момента загрузки по двум часам. */
+internal fun canRestore(saved: SavedSession?, now: Long, bootCount: Int?, epochMs: Long): Boolean {
+    if (saved == null || saved.intervalMs <= 0L || now < saved.savedAtElapsed) return false
+    if (saved.bootCount != null && bootCount != null) return saved.bootCount == bootCount
+    if (saved.savedAtEpochMs <= 0L) return false
+    val drift = (epochMs - saved.savedAtEpochMs) - (now - saved.savedAtElapsed)
+    return drift in -5_000L..5_000L
+}
 
 /** В каком состоянии продолжить после перезапуска процесса. */
 internal fun restoreState(saved: SavedSession, now: Long): RestoreState = when {

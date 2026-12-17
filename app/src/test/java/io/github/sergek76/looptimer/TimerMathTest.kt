@@ -37,11 +37,28 @@ class TimerMathTest {
 
     @Test
     fun restore_rejectedAfterReboot() {
-        // после перезагрузки часы снова с нуля — «сейчас» раньше момента сохранения
-        assertFalse(canRestore(session(savedAt = 500_000L), now = 20_000L))
-        assertFalse(canRestore(null, now = 20_000L))
-        assertFalse(canRestore(session(interval = 0L), now = 20_000L))
-        assertTrue(canRestore(session(savedAt = 5_000L), now = 20_000L))
+        val saved = session().copy(bootCount = 8)
+        assertFalse(canRestore(saved, 1_000L, 9, 0L))
+        assertFalse(canRestore(saved, 600_000L, 9, 0L))
+        assertFalse(canRestore(saved.copy(walkStartElapsed = 1L), 600_000L, 9, 0L))
+    }
+
+    @Test
+    fun restore_sameBootIgnoresWallClockChanges() {
+        val saved = session().copy(bootCount = 8, savedAtEpochMs = 100_000L)
+        assertTrue(canRestore(saved, 20_000L, 8, 999_000L))
+        assertFalse(canRestore(saved, 1_000L, 8, 999_000L))
+        assertFalse(canRestore(null, 20_000L, 8, 999_000L))
+        assertFalse(canRestore(saved.copy(intervalMs = 0L), 20_000L, 8, 999_000L))
+    }
+
+    @Test
+    fun restore_legacyOrUnavailableCounterRequiresConsistentClocks() {
+        val saved = session().copy(savedAtEpochMs = 100_000L)
+        assertTrue(canRestore(saved, 20_000L, 8, 115_000L))
+        assertFalse(canRestore(saved, 20_000L, 8, 415_000L))
+        assertTrue(canRestore(saved.copy(bootCount = 8), 20_000L, null, 115_000L))
+        assertFalse(canRestore(session(), 20_000L, null, 115_000L))
     }
 
     @Test

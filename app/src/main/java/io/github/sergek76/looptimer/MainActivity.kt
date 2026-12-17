@@ -1,14 +1,12 @@
 package io.github.sergek76.looptimer
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.hardware.camera2.CameraCharacteristics
-import android.hardware.camera2.CameraManager
 import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -208,6 +206,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -380,12 +379,31 @@ fun LoopTimerScreen(
         }
     }
     val walkMs = if (timerState.isWalking) (nowElapsed - timerState.walkStartElapsed).coerceAtLeast(0L) else 0L
-    var walksRefresh by remember { mutableIntStateOf(0) }
-    val walks = remember(timerState.lapCount, timerState.isWalking, walksRefresh) { settings.loadWalks() }
-    val today = LocalDate.now()
-    val todayWalks = walksOn(today, walks, ZoneId.systemDefault())
-    val todayCount = todayWalks.size + if (timerState.isWalking) 1 else 0
-    val todayMs = todayWalks.sumOf { it.durationMs } + walkMs
+    val walks by remember(settings) { settings.observeWalks().flowOn(Dispatchers.IO) }
+        .collectAsState(initial = emptyList())
+    var zone by remember { mutableStateOf(ZoneId.systemDefault()) }
+    var today by remember { mutableStateOf(LocalDate.now(zone)) }
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                zone = ZoneId.systemDefault()
+                today = LocalDate.now(zone)
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_DATE_CHANGED)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose { context.unregisterReceiver(receiver) }
+    }
+    val (completedCount, completedMs) = remember(walks, today, zone) {
+        val completed = walksOn(today, walks, zone)
+        completed.size to completed.sumOf { it.durationMs }
+    }
+    val todayCount = completedCount + if (timerState.isWalking) 1 else 0
+    val todayMs = completedMs + walkMs
 
     fun confirmLap() {
         val okIntent = Intent(context, TimerService::class.java).apply {
@@ -405,7 +423,7 @@ fun LoopTimerScreen(
     var weekStart by remember { mutableStateOf(settings.weekStart) }
     var showWalkHistory by rememberSaveable { mutableStateOf(false) }
     var displayMode by remember { mutableStateOf(settings.displayMode) }
-    var ringtoneTitle by remember { mutableStateOf(settings.getRingtoneTitle(context, strings)) }
+    var ringtoneTitle by remember { mutableStateOf(settings.customRingtoneTitle.orEmpty()) }
     var soundSourceIsFolder by remember { mutableStateOf(settings.soundSourceIsFolder) }
     var soundFolderTitle by remember { mutableStateOf(settings.soundFolderTitle ?: "") }
     var folderPosRefresh by remember { mutableIntStateOf(0) }
@@ -428,7 +446,7 @@ fun LoopTimerScreen(
     }
 
     LaunchedEffect(currentLanguage, settings.ringtoneUri, settings.customRingtoneTitle) {
-        ringtoneTitle = settings.getRingtoneTitle(context, strings)
+        ringtoneTitle = withContext(Dispatchers.IO) { settings.getRingtoneTitle(context, strings) }
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -446,21 +464,7 @@ fun LoopTimerScreen(
     }
 
     fun triggerTestBlink() {
-        scope.launch {
-            withContext(Dispatchers.IO) {
-                try {
-                    val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
-                    val cameraId = cameraManager.cameraIdList.firstOrNull { id ->
-                        cameraManager.getCameraCharacteristics(id)
-                            .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-                    } ?: return@withContext
-                    cameraManager.setTorchMode(cameraId, true)
-                    delay(140L)
-                    cameraManager.setTorchMode(cameraId, false)
-                } catch (_: Exception) {
-                }
-            }
-        }
+        scope.launch { pulseTorch(context.applicationContext, 140L) }
     }
 
     fun applyTime(h: Int, m: Int, s: Int) {
@@ -845,7 +849,9 @@ fun LoopTimerScreen(
         if (showWalkHistory) {
             WalkStatsScreen(
                 settings = settings,
-                onChanged = { walksRefresh++ },
+                walks = walks,
+                today = today,
+                zone = zone,
                 modifier = Modifier.padding(innerPadding)
             )
         } else if (showSettings) {
@@ -1457,9 +1463,14 @@ fun LoopTimerScreen(
 // Экран истории прогулок: итоги за день, неделю, месяц и год. Удаление — долгим нажатием на прогулку дня.
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-private fun WalkStatsScreen(settings: SettingsManager, onChanged: () -> Unit, modifier: Modifier = Modifier) {
+private fun WalkStatsScreen(
+    settings: SettingsManager,
+    walks: List<Walk>,
+    today: LocalDate,
+    zone: ZoneId,
+    modifier: Modifier = Modifier
+) {
     val strings = LocalAppStrings.current
-    val zone = ZoneId.systemDefault()
     val locale = Locale(settings.language.code)
     // Начало недели: настройка приложения; «как в телефоне» — через LocalePreferences
     // (понимает настройку «первый день недели» Android 14+), иначе по языку и региону телефона
@@ -1468,18 +1479,26 @@ private fun WalkStatsScreen(settings: SettingsManager, onChanged: () -> Unit, mo
         try { LocalePreferences.getFirstDayOfWeek() } catch (_: Exception) { null },
         WeekFields.of(Locale.getDefault()).firstDayOfWeek
     )
-    val today = LocalDate.now()
     var period by rememberSaveable { mutableStateOf(WalkPeriod.DAY) }
     var anchorEpochDay by rememberSaveable { mutableStateOf(today.toEpochDay()) }
     val anchor = LocalDate.ofEpochDay(anchorEpochDay)
-    var walks by remember { mutableStateOf(settings.loadWalks()) }
     var toDelete by remember { mutableStateOf<Walk?>(null) }
 
     val (from, to) = periodRange(period, anchor, firstDow)
-    val inPeriod = walksIn(from, to, walks, zone)
-    // Листаем сразу к ближайшему периоду с прогулками; нет данных в ту сторону — кнопка выключена
-    val prevDay = prevDataDay(from, walks, zone)
-    val nextDay = nextDataDay(to, walks, zone, today)
+    val inPeriod = remember(from, to, walks, zone) { walksIn(from, to, walks, zone) }
+    val periodMs = remember(inPeriod) { inPeriod.sumOf { it.durationMs } }
+    val prevDay = remember(from, walks, zone) { prevDataDay(from, walks, zone) }
+    val nextDay = remember(to, walks, zone, today) { nextDataDay(to, walks, zone, today) }
+    val days = remember(period, from, to, inPeriod, zone) {
+        if (period == WalkPeriod.WEEK || period == WalkPeriod.MONTH) dailyTotals(from, to, inPeriod, zone)
+        else emptyList()
+    }
+    val months = remember(period, anchor.year, inPeriod, zone) {
+        if (period == WalkPeriod.YEAR) monthlyTotals(anchor.year, inPeriod, zone) else emptyList()
+    }
+    val dayWalks = remember(period, inPeriod) {
+        if (period == WalkPeriod.DAY) inPeriod.sortedBy { it.startEpochMs } else emptyList()
+    }
 
     val mediumDate = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
     val periodLabel = when (period) {
@@ -1542,7 +1561,7 @@ private fun WalkStatsScreen(settings: SettingsManager, onChanged: () -> Unit, mo
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             Text(
-                "${strings.walkStatsTotal}: ${formatDuration(inPeriod.sumOf { it.durationMs })}",
+                "${strings.walkStatsTotal}: ${formatDuration(periodMs)}",
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold
             )
@@ -1564,7 +1583,7 @@ private fun WalkStatsScreen(settings: SettingsManager, onChanged: () -> Unit, mo
         } else {
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 when (period) {
-                    WalkPeriod.DAY -> items(inPeriod.sortedBy { it.startEpochMs }) { w ->
+                    WalkPeriod.DAY -> items(dayWalks) { w ->
                         // начало и длительность с секундами: «10:15 · длительность 27:13»
                         val a = Instant.ofEpochMilli(w.startEpochMs).atZone(zone).format(timeFormat)
                         val d = formatDuration(w.durationMs)
@@ -1577,7 +1596,7 @@ private fun WalkStatsScreen(settings: SettingsManager, onChanged: () -> Unit, mo
                                 .padding(vertical = 12.dp)
                         )
                     }
-                    WalkPeriod.WEEK, WalkPeriod.MONTH -> items(dailyTotals(from, to, walks, zone)) { (day, ms) ->
+                    WalkPeriod.WEEK, WalkPeriod.MONTH -> items(days) { (day, ms) ->
                         val isToday = day == today
                         Row(
                             modifier = Modifier
@@ -1602,7 +1621,7 @@ private fun WalkStatsScreen(settings: SettingsManager, onChanged: () -> Unit, mo
                             )
                         }
                     }
-                    WalkPeriod.YEAR -> items(monthlyTotals(anchor.year, walks, zone)) { (month, ms) ->
+                    WalkPeriod.YEAR -> items(months) { (month, ms) ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1636,9 +1655,7 @@ private fun WalkStatsScreen(settings: SettingsManager, onChanged: () -> Unit, mo
             destructive = true,
             onConfirm = {
                 settings.deleteWalk(w)
-                walks = settings.loadWalks()
                 toDelete = null
-                onChanged()
             }
         )
     }
@@ -2153,36 +2170,16 @@ fun SoundBrowserSheet(
 ) {
     val context = LocalContext.current
     val strings = LocalAppStrings.current
-    var previewPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
-    var previewRingtone by remember { mutableStateOf<Ringtone?>(null) }
+    val scope = rememberCoroutineScope()
+    var fileLookup by remember { mutableStateOf<Job?>(null) }
+    var previewPlayer by remember { mutableStateOf<SingleSound?>(null) }
+    var preparing by remember { mutableStateOf(false) }
     var playingUri by remember { mutableStateOf<String?>(null) }
 
-    val soundOptions = remember(strings) {
-        val list = mutableListOf<SoundOption>()
-        val manager = RingtoneManager(context).apply {
-            setType(
-                RingtoneManager.TYPE_ALARM or
-                    RingtoneManager.TYPE_NOTIFICATION or
-                    RingtoneManager.TYPE_RINGTONE
-            )
-        }
-        val cursor = try {
-            manager.cursor
-        } catch (_: Exception) {
-            null
-        }
-        if (cursor != null && cursor.moveToFirst()) {
-            val seenUris = mutableSetOf<String>()
-            do {
-                val title = cursor.getString(RingtoneManager.TITLE_COLUMN_INDEX) ?: continue
-                val uri = manager.getRingtoneUri(cursor.position)?.toString() ?: continue
-                if (seenUris.add(uri)) {
-                    list.add(SoundOption(title = title, uriString = uri))
-                }
-            } while (cursor.moveToNext())
-        }
-        list
+    val loadedOptions by produceState<List<SoundOption>?>(null, context, strings) {
+        value = withContext(Dispatchers.IO) { loadSoundOptions(context) }
     }
+    val soundOptions = loadedOptions.orEmpty()
 
     var selectedTitle by remember { mutableStateOf(currentTitle) }
     var selectedUri by remember {
@@ -2192,23 +2189,11 @@ fun SoundBrowserSheet(
     }
 
     fun stopPreview() {
-        try {
-            previewPlayer?.let { mp ->
-                if (mp.isPlaying) {
-                    mp.stop()
-                }
-                mp.release()
-            }
-        } catch (_: Exception) {
-        } finally {
-            previewPlayer = null
-        }
-        try {
-            previewRingtone?.stop()
-        } catch (_: Exception) {
-        } finally {
-            previewRingtone = null
-        }
+        fileLookup?.cancel()
+        fileLookup = null
+        previewPlayer?.stop()
+        previewPlayer = null
+        preparing = false
         playingUri = null
     }
 
@@ -2217,39 +2202,20 @@ fun SoundBrowserSheet(
         stopPreview()
         if (uriString.isNullOrBlank() || wasSamePlaying) return
 
-        val uri = Uri.parse(uriString)
-        try {
-            val mp = MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                setDataSource(context, uri)
-                isLooping = false
-                setOnCompletionListener {
-                    playingUri = null
-                }
-                prepare()
-                start()
-            }
-            previewPlayer = mp
-            playingUri = uriString
-        } catch (_: Exception) {
-            stopPreview()
-            try {
-                val rt = RingtoneManager.getRingtone(context, uri)
-                if (rt != null) {
-                    rt.audioAttributes = AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .build()
-                    rt.play()
-                    previewRingtone = rt
-                    playingUri = uriString
-                }
-            } catch (_: Exception) {
-                stopPreview()
+        val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        playingUri = uriString
+        preparing = true
+        previewPlayer = SingleSound(
+            context.applicationContext, Uri.parse(uriString), attrs, loop = false,
+            onStarted = { if (previewPlayer === it) preparing = false }
+        ) { finished ->
+            if (previewPlayer === finished) {
+                preparing = false
+                previewPlayer = null
+                playingUri = null
             }
         }
     }
@@ -2258,18 +2224,19 @@ fun SoundBrowserSheet(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) {
-            try {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-            } catch (_: Exception) {
+            stopPreview()
+            fileLookup = scope.launch {
+                val fileName = withContext(Dispatchers.IO) {
+                    try {
+                        context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    } catch (_: Exception) {}
+                    resolveFileName(context, uri)
+                }
+                fileLookup = null
+                selectedTitle = fileName ?: strings.customAudioFile
+                selectedUri = uri.toString()
+                playPreview(uri.toString())
             }
-            val fileName = resolveFileName(context, uri) ?: strings.customAudioFile
-            val uriStr = uri.toString()
-            selectedTitle = fileName
-            selectedUri = uriStr
-            playPreview(uriStr)
         }
     }
 
@@ -2367,12 +2334,15 @@ fun SoundBrowserSheet(
                 }
             }
 
-            if (selectedUri != null && soundOptions.none { it.uriString == selectedUri }) {
+            if (loadedOptions == null || fileLookup != null || preparing) {
+                androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            if (loadedOptions != null && selectedUri != null && soundOptions.none { it.uriString == selectedUri }) {
                 val isPlayingCustom = playingUri == selectedUri
                 ListItem(
                     headlineContent = { Text(selectedTitle, fontWeight = FontWeight.SemiBold) },
                     supportingContent = {
-                        Text(if (isPlayingCustom) strings.playingNow else strings.customAudioFile)
+                        Text(if (isPlayingCustom && !preparing) strings.playingNow else strings.customAudioFile)
                     },
                     leadingContent = {
                         RadioButton(
@@ -2424,7 +2394,7 @@ fun SoundBrowserSheet(
                                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                             )
                         },
-                        supportingContent = if (isPlayingThis) {
+                        supportingContent = if (isPlayingThis && !preparing) {
                             { Text(strings.playingNow, color = MaterialTheme.colorScheme.primary) }
                         } else {
                             null
@@ -2484,6 +2454,7 @@ fun SoundBrowserSheet(
                     Text(strings.cancel, textAlign = TextAlign.Center)
                 }
                 Button(
+                    enabled = fileLookup == null,
                     onClick = {
                         stopPreview()
                         onSelected(selectedTitle, selectedUri)
@@ -2498,6 +2469,26 @@ fun SoundBrowserSheet(
             }
         }
     }
+}
+
+private fun loadSoundOptions(context: Context): List<SoundOption> {
+    val list = mutableListOf<SoundOption>()
+    try {
+        val manager = RingtoneManager(context).apply {
+            setType(RingtoneManager.TYPE_ALARM or RingtoneManager.TYPE_NOTIFICATION or RingtoneManager.TYPE_RINGTONE)
+        }
+        manager.cursor?.use { cursor ->
+            val seenUris = mutableSetOf<String>()
+            while (cursor.moveToNext()) {
+                val title = cursor.getString(RingtoneManager.TITLE_COLUMN_INDEX) ?: continue
+                val uri = manager.getRingtoneUri(cursor.position)?.toString() ?: continue
+                if (seenUris.add(uri)) list.add(SoundOption(title, uri))
+            }
+        }
+    } catch (_: Exception) {
+        // При недоступной медиатеке всё ещё можно выбрать свой файл.
+    }
+    return list
 }
 
 private fun resolveFileName(context: Context, uri: Uri): String? {

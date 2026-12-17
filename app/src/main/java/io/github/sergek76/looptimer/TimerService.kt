@@ -19,6 +19,9 @@ import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.Looper
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
@@ -30,6 +33,10 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.media3.session.MediaStyleNotificationHelper
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -64,8 +71,7 @@ class TimerService : Service() {
 
     private var tickerJob: Job? = null
     private var alertJob: Job? = null
-    private var mediaPlayer: MediaPlayer? = null
-    private var ringtone: Ringtone? = null
+    private var singleSound: SingleSound? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
     // сигнал из папки
@@ -348,7 +354,8 @@ class TimerService : Service() {
                 savedAtElapsed = SystemClock.elapsedRealtime(),
                 walkStartElapsed = if (isWalking) walkStartElapsed else null,
                 walkStartEpochMs = if (isWalking) walkStartEpochMs else null,
-                savedAtEpochMs = System.currentTimeMillis()
+                savedAtEpochMs = System.currentTimeMillis(),
+                bootCount = settings.bootCount
             )
         )
     }
@@ -357,7 +364,7 @@ class TimerService : Service() {
     private fun restoreSession(): Boolean {
         val now = SystemClock.elapsedRealtime()
         val saved = settings.loadSession()
-        if (saved == null || !canRestore(saved, now)) {
+        if (saved == null || !canRestore(saved, now, settings.bootCount, System.currentTimeMillis())) {
             // телефон перезагрузился во время прогулки — сохраняем её до последнего сохранения сессии
             if (saved?.walkStartEpochMs != null && saved.savedAtEpochMs > saved.walkStartEpochMs) {
                 settings.addWalk(Walk(saved.walkStartEpochMs, saved.savedAtEpochMs)) // конец — последнее сохранение, не «сейчас»
@@ -561,7 +568,7 @@ class TimerService : Service() {
                     vibratePulse()
                 }
                 if (settings.flashEnabled) {
-                    blinkTorch()
+                    pulseTorch(applicationContext, 250L)
                 }
                 delay(1100L)
             }
@@ -594,32 +601,8 @@ class TimerService : Service() {
     private fun soundShouldPlay(): Boolean = isWaitingOk || isWalking
 
     private fun playSingleUri(uri: Uri) {
-        try {
-            // звук готовится в фоне: медленный файл не подвесит кнопки и уведомление;
-            // если «ОК» нажали раньше, чем звук готов, он уже не заиграет
-            val mp = MediaPlayer().apply {
-                setAudioAttributes(currentSoundAttrs())
-                setDataSource(applicationContext, uri)
-                isLooping = true
-            }
-            mp.setOnPreparedListener { prepared ->
-                if (soundShouldPlay() && mediaPlayer === prepared) prepared.start()
-            }
-            mp.setOnErrorListener { failed, _, _ ->
-                if (mediaPlayer === failed) {
-                    mediaPlayer = null
-                    failed.release()
-                    if (soundShouldPlay()) playRingtoneFallback(uri)
-                }
-                true
-            }
-            mediaPlayer = mp
-            mp.prepareAsync()
-        } catch (_: Exception) {
-            mediaPlayer?.release()
-            mediaPlayer = null
-            playRingtoneFallback(uri)
-        }
+        singleSound?.stop()
+        singleSound = SingleSound(applicationContext, uri, currentSoundAttrs(), loop = true)
     }
 
     // Сигнал конца круга — как будильник: слышно наверняка.
@@ -787,21 +770,6 @@ class TimerService : Service() {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
-    private fun playRingtoneFallback(uri: Uri) {
-        try {
-            val rt = RingtoneManager.getRingtone(applicationContext, uri)
-            if (rt != null) {
-                rt.audioAttributes = currentSoundAttrs()
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    rt.isLooping = true
-                }
-                rt.play()
-                ringtone = rt
-            }
-        } catch (_: Exception) {
-        }
-    }
-
     private fun stopAlerts() {
         stopEffects()
         stopSound()
@@ -812,7 +780,6 @@ class TimerService : Service() {
     private fun stopEffects() {
         alertJob?.cancel()
         alertJob = null
-        setTorchOffSafe()
     }
 
     /** Только звук (плеер и запасной рингтон). */
@@ -830,18 +797,8 @@ class TimerService : Service() {
             try { wp.release() } catch (_: Exception) {}
         }
         cancelWalkPlayerNotification()
-        // плеер может быть ещё в подготовке — тогда stop() недоступен, но release() всё равно нужен
-        mediaPlayer?.let { mp ->
-            mediaPlayer = null
-            try { if (mp.isPlaying) mp.stop() } catch (_: Exception) {}
-            try { mp.release() } catch (_: Exception) {}
-        }
-        try {
-            ringtone?.stop()
-        } catch (_: Exception) {
-        } finally {
-            ringtone = null
-        }
+        singleSound?.stop()
+        singleSound = null
         folderTreeUri = null
     }
 
@@ -869,39 +826,6 @@ class TimerService : Service() {
                 @Suppress("DEPRECATION")
                 vibrator.vibrate(effect)
             }
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun findFlashCameraId(cameraManager: CameraManager): String? {
-        return cameraManager.cameraIdList.firstOrNull { id ->
-            try {
-                cameraManager.getCameraCharacteristics(id)
-                    .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-            } catch (_: Exception) {
-                false
-            }
-        } ?: cameraManager.cameraIdList.firstOrNull()
-    }
-
-    private suspend fun blinkTorch() {
-        withContext(Dispatchers.IO) {
-            try {
-                val cameraManager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
-                val cameraId = findFlashCameraId(cameraManager) ?: return@withContext
-                cameraManager.setTorchMode(cameraId, true)
-                delay(250L)
-                cameraManager.setTorchMode(cameraId, false)
-            } catch (_: Exception) {
-            }
-        }
-    }
-
-    private fun setTorchOffSafe() {
-        try {
-            val cameraManager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
-            val cameraId = findFlashCameraId(cameraManager) ?: return
-            cameraManager.setTorchMode(cameraId, false)
         } catch (_: Exception) {
         }
     }
@@ -1114,6 +1038,137 @@ class TimerService : Service() {
 
         fun setUiVisible(visible: Boolean) {
             uiVisible.value = visible
+        }
+    }
+}
+
+// Тест и сигнал используют одну вспышку. Не гасим уже включённый фонарик.
+private val torchLock = Mutex()
+
+internal suspend fun pulseTorch(context: Context, durationMs: Long) = withContext(Dispatchers.IO) {
+    torchLock.withLock {
+        try {
+            val camera = context.getSystemService(CameraManager::class.java) ?: return@withLock
+            val id = camera.cameraIdList.firstOrNull {
+                camera.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            } ?: return@withLock
+            val available = CompletableDeferred<Boolean>()
+            val callback = object : CameraManager.TorchCallback() {
+                override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+                    if (cameraId == id) available.complete(!enabled)
+                }
+
+                override fun onTorchModeUnavailable(cameraId: String) {
+                    if (cameraId == id) available.complete(false)
+                }
+            }
+            camera.registerTorchCallback(callback, Handler(Looper.getMainLooper()))
+            val canBlink = try {
+                withTimeoutOrNull(500L) { available.await() } == true
+            } finally {
+                camera.unregisterTorchCallback(callback)
+            }
+            if (!canBlink) return@withLock
+            camera.setTorchMode(id, true)
+            try {
+                delay(durationMs)
+            } finally {
+                camera.setTorchMode(id, false)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Камера недоступна. Остальные сигналы должны продолжаться.
+        }
+    }
+}
+
+// Все операции одного MediaPlayer идут в одном Looper, включая открытие URI и release.
+internal class SingleSound(
+    private val context: Context,
+    private val uri: Uri,
+    private val attrs: AudioAttributes,
+    private val loop: Boolean,
+    private val onStarted: ((SingleSound) -> Unit)? = null,
+    private val onFinished: (SingleSound) -> Unit = {}
+) {
+    private val thread = HandlerThread("WalkChimeSound").apply { start() }
+    private val worker = Handler(thread.looper)
+    @Volatile private var stopped = false
+    private var player: MediaPlayer? = null
+    private var fallback: Ringtone? = null
+
+    init {
+        worker.post {
+            if (stopped) return@post
+            try {
+                val mp = MediaPlayer()
+                player = mp
+                mp.setAudioAttributes(attrs)
+                mp.setDataSource(context, uri)
+                if (stopped) return@post
+                mp.isLooping = loop
+                mp.setOnPreparedListener {
+                    if (!stopped && player === it) {
+                        try {
+                            it.start()
+                            onStarted?.let { notify ->
+                                Handler(Looper.getMainLooper()).post { if (!stopped) notify(this) }
+                            }
+                        } catch (_: Exception) {
+                            failed()
+                        }
+                    }
+                }
+                mp.setOnErrorListener { failedPlayer, _, _ ->
+                    if (player === failedPlayer) failed()
+                    true
+                }
+                mp.setOnCompletionListener { if (player === it) finish() }
+                mp.prepareAsync()
+            } catch (_: Exception) {
+                failed()
+            }
+        }
+    }
+
+    private fun releasePlayer() {
+        val mp = player
+        player = null
+        try { mp?.release() } catch (_: Exception) {}
+    }
+
+    private fun failed() {
+        releasePlayer()
+        if (stopped) return
+        if (loop) {
+            try {
+                val rt = RingtoneManager.getRingtone(context, uri)
+                    ?: RingtoneManager.getRingtone(context, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
+                if (rt != null && !stopped) {
+                    fallback = rt
+                    rt.audioAttributes = attrs
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) rt.isLooping = true
+                    if (!stopped) rt.play()
+                    return
+                }
+            } catch (_: Exception) {}
+        }
+        finish()
+    }
+
+    private fun finish() {
+        stop()
+        Handler(Looper.getMainLooper()).post { onFinished(this) }
+    }
+
+    fun stop() {
+        stopped = true
+        worker.post {
+            releasePlayer()
+            try { fallback?.stop() } catch (_: Exception) {}
+            fallback = null
+            thread.quit()
         }
     }
 }

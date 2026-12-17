@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.1
+
+- After a phone restart, old timers stay stopped and interrupted walks are recorded up to the last save.
+- The sound picker loads in the background and shows progress while a preview starts.
+- Switching sounds, closing the picker or encountering a playback error releases the previous player.
+- Flash alerts and test flashes take turns and switch off on cancellation. An already lit flashlight stays on.
+- The timer reuses daily walk totals between updates, reducing work for long histories.
+- Open walk history updates when you finish a walk from the notification.
+
 ## 1.4
 
 - LoopTimer is now WalkChime. Install WalkChime_1.4.apk over your existing installation to keep settings and walk history.
