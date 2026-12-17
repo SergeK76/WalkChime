@@ -1,36 +1,88 @@
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [**Français**](README.fr.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md) · [简体中文](README.zh-CN.md)
 
-# LoopTimer
+# LoopTimer — le minuteur qui vous attend
 
-Un minuteur d’intervalles cyclique minimaliste pour Android, avec confirmation des tours, alertes répétées et affichage classique ou en orbite 3D.
+**Réglez la durée du repos. Marchez à votre rythme.**
 
-**[Télécharger le dernier APK](https://github.com/SergeK76/LoopTimer/releases/latest)** · Android 8.0+ · environ 10 Mo · sans accès à Internet, publicité ni pistage
+Un minuteur d’intervalles gratuit pour Android. Choisissez la durée du repos et marchez aussi longtemps que vous le souhaitez. LoopTimer enregistre la durée de la promenade et lance le repos suivant lorsque vous touchez le drapeau d’arrivée.
 
-## Pourquoi LoopTimer
+**[Télécharger le dernier APK](https://github.com/SergeK76/LoopTimer/releases/latest)** · Android 8.0+ · environ 13 Mo · sans accès à Internet, publicité ni pistage
 
-LoopTimer est né d’un besoin simple. Une personne qui m’est chère se remettait d’une prothèse de hanche et réapprenait à marcher avec des béquilles. Le principe : se reposer un temps défini, marcher tant que l’alarme sonne, puis appuyer pour lancer le repos suivant. Nous n’avons trouvé aucun minuteur qui fonctionne ainsi, alors j’en ai créé un.
+## Pourquoi j’ai créé LoopTimer
 
-## Pour qui
+Une personne qui m’est chère réapprenait à marcher avec des béquilles après la pose d’une prothèse de hanche. Il fallait se lever régulièrement, marcher un peu et se reposer à nouveau. La durée du repos était fixée à l’avance. Celle de la marche dépendait de sa forme du jour.
 
-* Rééducation : marche ou exercices réguliers avec des pauses entre les séances.
-* Entraînement fractionné où chaque tour ne commence que lorsque vous êtes prêt.
-* Pauses régulières au travail ou pendant les études.
+Je cherchais un minuteur qui nous rappellerait de nous lever et attendrait la fin de la promenade. Faute d’en trouver un adapté, j’ai créé le mien.
 
-## Fonctionnalités
+## Déroulement d’un cycle
 
-* **Confirmer chaque tour :** à `00:00`, le minuteur attend et répète l’alerte jusqu’à ce que vous touchiez **OK** dans l’application ou la notification. **Arrêter** n’existe que dans l’application et demande une confirmation.
+| Étape | Minuteur à intervalles fixes | LoopTimer en mode promenade |
+| --- | --- | --- |
+| Repos | Durée prédéfinie | Durée prédéfinie |
+| Départ | À l’heure prévue | Le signal se répète jusqu’à ce que vous touchiez « Commencer la promenade » |
+| Durée de marche | Prédéfinie | Le chronomètre mesure le temps de marche |
+| Repos suivant | À la fin du temps prévu | Lorsque vous touchez « Terminer la promenade » |
+
+## Mode standard
+
+Réglez le minuteur sur 30 minutes, par exemple. Une fois le temps écoulé, le signal se répète jusqu’à ce que vous touchiez **OK** dans l’application ou la notification. Un nouveau décompte de 30 minutes commence. Répétez le cycle autant de fois que vous le souhaitez.
+
+## Mode promenade
+
+1. Activez ce mode dans **Paramètres → Promenades**. Choisissez la durée du repos et lancez le minuteur.
+2. Au signal, touchez **Commencer la promenade**. Le signal s’arrête et le chronomètre démarre. L’écran et la notification indiquent le numéro de la promenade du jour.
+3. Touchez le drapeau **Terminer la promenade**. LoopTimer enregistre la promenade et lance aussitôt le repos suivant.
+
+Vous pouvez marcher deux minutes aujourd’hui et cinq demain avec les mêmes réglages.
+
+## Des livres audio en marchant
+
+Choisissez un dossier de livres audio, de podcasts ou de musique. Les fichiers sont lus dans l’ordre pendant la promenade. La lecture s’arrête à l’arrivée. À la promenade suivante, le lecteur revient 30 secondes en arrière pour vous aider à retrouver le fil.
+
+Pilotez la lecture depuis le mini-lecteur, l’écran verrouillé ou vos écouteurs Bluetooth. La lecture se met en pause en cas d’appel ou de déconnexion des écouteurs. Le chronomètre continue de tourner.
+
+## Historique des promenades
+
+Touchez l’icône du graphique pour voir l’heure de départ et la durée de chaque promenade. Comparez le nombre de promenades et le temps de marche total par jour, semaine, mois ou année.
+
+## Quand utiliser LoopTimer
+
+* Après une opération ou une blessure si votre médecin vous conseille d’alterner marche et repos.
+* Pour marcher régulièrement au fil de la journée.
+* Pour les exercices et les étirements où vous comptez les répétitions.
+* Pour faire des pauses loin de l’écran pendant le travail ou les études.
+
+## Autres fonctions
+
 * **Pause :** mettez le minuteur en pause et reprenez-le dans l’application ou depuis la notification.
 * **Régler l’intervalle :** choisissez les heures (`00–23`), les minutes (`00–59`) et les secondes (`00–59`) avec les molettes, ou utilisez un préréglage. Appuyez longuement sur un préréglage pour modifier sa durée. Les quatre derniers intervalles lancés s’affichent sous les préréglages pour être réutilisés rapidement.
-* **Suivre la session :** consultez le tour en cours, l’état d’attente et la durée totale écoulée.
-* **Mode promenade (facultatif) :** activez-le dans Paramètres → Promenades. Après le signal, touchez **Commencer la promenade** : signal, vibration et flash s’arrêtent, un chronomètre compte la promenade et le son de promenade joue. Le drapeau d’arrivée enregistre la promenade et lance le repos suivant. L’écran et la notification affichent le numéro de la promenade du jour.
-* **Son de promenade depuis un dossier :** choisissez une mélodie ou un dossier. Le dossier se lit comme un livre audio : fichiers dans l’ordre naturel (2 avant 10), reprise là où vous vous êtes arrêté, avec un retour de 30 secondes. Le son de promenade est lu comme un média : les boutons de volume le règlent et il passe dans les écouteurs.
-* **Historique des promenades :** l’icône graphique de l’en-tête ouvre les totaux par jour, semaine, mois ou année ; les flèches sautent aux périodes avec des promenades. Le premier jour de la semaine se choisit dans les paramètres. Un appui long supprime une promenade.
 * **Choisir une sonnerie :** écoutez les sons système d’alarme, de notification et d’appel, ou sélectionnez un fichier audio sur votre appareil. Un interrupteur dédié coupe le son sans perdre la sonnerie choisie.
 * **Vibration et flash :** activez la vibration ou le flash de l’appareil photo pour les alertes. Un test de vibration est également disponible.
 * **Contrôler l’écran :** réveillez l’écran au début d’une alerte ou gardez-le allumé pendant le minuteur.
 * **Choisir l’affichage et le thème :** orbite 3D ou chiffres classiques, thème clair ou sombre. Les modes portrait et paysage sont pris en charge. Six palettes de couleurs au choix pour chaque thème.
 * **9 langues :** anglais, russe, espagnol, portugais, allemand, français, chinois simplifié, hindi et italien.
 * **Fonctionnement en arrière-plan :** chaque fin de tour est programmée comme une alarme Android, le signal arrive donc à l’heure écran éteint et en économie d’énergie. Un service de premier plan maintient le minuteur et, si Android ferme l’application, le minuteur se restaure.
+
+## Confidentialité
+
+Vos données restent sur votre appareil. L’application fonctionne sans accès à Internet, inscription, publicité, abonnement, achats intégrés ni analyse de votre activité.
+
+## Installation
+
+1. **[Télécharger le dernier APK](https://github.com/SergeK76/LoopTimer/releases/latest)**
+2. Ouvrez l’APK téléchargé. Si Android vous le demande, autorisez l’installation depuis cette source.
+3. Pour améliorer le fonctionnement en arrière-plan, autorisez les notifications et réglez l’utilisation de la batterie de LoopTimer sur **Sans restriction**.
+
+## Soutenir le projet
+
+Ajoutez une étoile sur GitHub, partagez l’application ou [proposez une amélioration ou signalez un problème](https://github.com/SergeK76/LoopTimer/issues). J’aimerais savoir comment vous utilisez LoopTimer.
+
+## Licence
+
+[GPL-3.0](LICENSE)
+
+<details>
+<summary>Pour les développeurs — compilation de l’APK, GitHub Actions et structure du projet</summary>
 
 ## Créer l’APK localement
 
@@ -61,3 +113,5 @@ GitHub lance automatiquement la compilation à chaque mise à jour de `main`. Le
 * `app/src/main/res/` — ressources Android et icône de l’application.
 * `gradle/wrapper/`, `gradlew` et `gradlew.bat` — Gradle Wrapper.
 * `.github/workflows/build_apk.yml` — workflow de compilation de l’APK.
+
+</details>

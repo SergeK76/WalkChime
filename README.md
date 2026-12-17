@@ -1,36 +1,88 @@
 [**English**](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md) · [简体中文](README.zh-CN.md)
 
-# LoopTimer
+# LoopTimer — the timer that waits for you
 
-A minimalist cyclic interval timer for Android, with loop confirmation, repeated alerts, and a choice of 3D orbit or classic countdown display.
+**Time your rest. Move at your own pace.**
 
-**[Download the latest APK](https://github.com/SergeK76/LoopTimer/releases/latest)** · Android 8.0+ · about 10 MB · no internet access, ads, or tracking
+A free interval timer for Android. Set your rest time and walk for as long as you like. LoopTimer logs your walk and starts the next countdown when you tap the finish flag.
 
-## Why LoopTimer
+**[Download the latest APK](https://github.com/SergeK76/LoopTimer/releases/latest)** · Android 8.0+ · about 13 MB · no internet access, ads, or tracking
 
-LoopTimer started with a simple need. Someone close to me was recovering after a hip replacement and learning to walk again on crutches. The routine was: rest for a set time, walk while the alarm keeps ringing, then tap to start the next rest. We couldn't find a timer that worked this way, so I built one.
+## Why I built LoopTimer
 
-## Who it's for
+Someone close to me was learning to walk on crutches after a hip replacement. The routine was simple. Get up regularly, walk a little, then rest again. We knew how long each rest should last. Walking time depended on how they felt that day.
 
-* Rehabilitation: regular walks or exercises with rest in between.
-* Interval workouts where each round starts only when you are ready.
-* Regular breaks from work or study.
+I wanted a timer that would remind us to get up, then wait for the walk to end. I couldn’t find one that fit, so I built it.
 
-## Features
+## How a round works
 
-* **Confirm each loop:** when the timer reaches `00:00`, it waits and keeps alerting until you tap **OK** in the app or its notification. **Stop** is available only in the app and asks for confirmation.
+| Stage | Fixed interval timer | LoopTimer in walk mode |
+| --- | --- | --- |
+| Rest | Set in advance | Set in advance |
+| Start walking | On schedule | The alert repeats until you tap Start walk |
+| Walk duration | Set in advance | A stopwatch measures how long you walk |
+| Next rest | When time runs out | When you tap Finish walk |
+
+## Standard mode
+
+Set the timer for 30 minutes, for example. When time runs out, the alert repeats until you tap **OK** in the app or notification. That starts another 30 minutes. Repeat as often as you like.
+
+## Walk mode
+
+1. Turn on walk mode in **Settings → Walks**. Choose a rest interval and start the timer.
+2. When the alert sounds, tap **Start walk**. The alert stops and the stopwatch starts. The screen and notification show today’s walk number.
+3. Tap the **Finish walk** flag. LoopTimer saves the walk and starts your next rest immediately.
+
+Walk for two minutes today and five tomorrow with the same settings.
+
+## Audiobooks on your walks
+
+Choose a folder of audiobooks, podcasts or music. Files play in order as you walk. Playback stops when you finish. On your next walk, the player goes back 30 seconds to help you pick up the thread.
+
+Use the mini player, lock screen or Bluetooth headphones to control playback. Audio pauses during calls and when headphones disconnect. The stopwatch keeps running.
+
+## Walk history
+
+Tap the chart icon to see when each walk started and how long it lasted. Compare walk counts and total walking time by day, week, month or year.
+
+## When to use LoopTimer
+
+* During recovery if your clinician recommends alternating walks and rest after surgery or injury.
+* For regular walks to get moving throughout the day.
+* For workouts and stretches where you finish a set after a certain number of reps.
+* For screen breaks while working or studying.
+
+## More features
+
 * **Pause anytime:** pause and resume the timer in the app or from its notification.
 * **Set an interval:** choose hours (`00–23`), minutes (`00–59`), and seconds (`00–59`) with scroll wheels, or use a preset. Long-press a preset to change its time. The last four intervals you started appear below the presets for quick reuse.
-* **Track your session:** see the current loop, waiting status, and total elapsed time.
-* **Walk mode (optional):** turn it on in Settings → Walks. After the signal, tap **Start walk**: the signal, vibration and flash stop, a stopwatch counts the walk, and the walk sound plays. Tap the finish flag to save the walk and start the next rest. The screen and notification show today's walk number.
-* **Walk sound from a folder:** pick a melody or a folder for the walk. A folder plays like an audiobook: files in natural order (2 before 10), resuming where you stopped, rewound by 30 seconds. The walk sound plays as media, so the volume buttons control it and it goes to headphones.
-* **Walk history:** the chart icon in the header opens walk totals for a day, week, month or year, with arrows to move between periods that have walks. Choose the first day of the week in Settings. Long-press a walk to delete it.
 * **Choose alert sounds:** preview system alarm, notification, and ringtone sounds, or select an audio file from your device. A separate switch turns sound off without losing your selected sound.
 * **Use vibration and flash:** enable vibration or the camera flash for alerts. The app also offers a test vibration.
 * **Control the screen:** wake the screen when an alert starts or keep it on while the timer runs.
 * **Choose a display and theme:** use the 3D orbit or classic digits, and switch between light and dark themes. Portrait and landscape layouts are supported. Pick one of six color palettes for each theme.
 * **Use your language:** English, Russian, Spanish, Portuguese, German, French, Simplified Chinese, Hindi, and Italian.
 * **Keep timing in the background:** each lap end is scheduled as an Android alarm clock, so the signal arrives on time with the screen off and in battery saver mode. A foreground service keeps the timer running, and if Android closes the app, the timer restores itself.
+
+## Privacy
+
+Your data stays on your device. The app works without internet access, accounts, ads, subscriptions, in-app purchases or analytics.
+
+## Installation
+
+1. **[Download the latest APK](https://github.com/SergeK76/LoopTimer/releases/latest)**
+2. Open the downloaded APK. If Android asks, allow installation from this source.
+3. For more reliable background timing, allow notifications and set LoopTimer's battery use to **Unrestricted** in Android settings.
+
+## Support the project
+
+Star the project on GitHub, share it with a friend or [suggest a feature or report a bug](https://github.com/SergeK76/LoopTimer/issues). I’d love to hear how you use LoopTimer.
+
+## License
+
+[GPL-3.0](LICENSE)
+
+<details>
+<summary>For developers — building the APK, GitHub Actions and project layout</summary>
 
 ## Build the APK locally
 
@@ -61,3 +113,5 @@ GitHub builds automatically when changes reach `main`. Download published APKs f
 * `app/src/main/res/` — Android resources and launcher icon.
 * `gradle/wrapper/`, `gradlew`, and `gradlew.bat` — the Gradle Wrapper.
 * `.github/workflows/build_apk.yml` — APK build and release workflow.
+
+</details>

@@ -1,36 +1,88 @@
 [English](README.md) · [**Deutsch**](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md) · [简体中文](README.zh-CN.md)
 
-# LoopTimer
+# LoopTimer — der Timer, der auf dich wartet
 
-Ein minimalistischer zyklischer Intervalltimer für Android mit Rundenbestätigung, wiederholten Signalen und einer klassischen oder 3D-Orbit-Countdown-Anzeige.
+**Leg deine Pausen fest. Geh in deinem Tempo.**
 
-**[Neueste APK herunterladen](https://github.com/SergeK76/LoopTimer/releases/latest)** · Android 8.0+ · etwa 10 MB · ohne Internetzugriff, Werbung oder Tracking
+Ein kostenloser Intervalltimer für Android. Stell die Pausendauer ein und geh so lange, wie du möchtest. LoopTimer speichert deine Gehzeit und startet die nächste Pause, sobald du auf die Zielflagge tippst.
 
-## Warum LoopTimer
+**[Neueste APK herunterladen](https://github.com/SergeK76/LoopTimer/releases/latest)** · Android 8.0+ · etwa 13 MB · ohne Internetzugriff, Werbung oder Tracking
 
-LoopTimer entstand aus einem einfachen Bedarf. Ein mir nahestehender Mensch erholte sich von einer Hüftprothese und lernte an Krücken wieder zu gehen. Der Ablauf war: eine feste Zeit ausruhen, gehen, solange der Alarm klingelt, dann tippen, um die nächste Pause zu starten. Wir fanden keinen Timer, der so funktioniert, also habe ich einen gebaut.
+## Warum ich LoopTimer entwickelt habe
 
-## Für wen
+Ein mir nahestehender Mensch lernte nach dem Einsetzen einer Hüftprothese wieder, an Krücken zu gehen. Der Ablauf war einfach. Regelmäßig aufstehen, ein Stück gehen und wieder ausruhen. Die Pausendauer stand fest. Wie lange das Gehen möglich war, hing von der Tagesform ab.
 
-* Reha: regelmäßiges Gehen oder Übungen mit Pausen dazwischen.
-* Intervalltraining, bei dem jede Runde erst beginnt, wenn du bereit bist.
-* Regelmäßige Pausen bei der Arbeit oder beim Lernen.
+Ich suchte einen Timer, der ans Aufstehen erinnert und dann wartet, bis der Spaziergang vorbei ist. Weil ich keinen passenden fand, entwickelte ich selbst einen.
 
-## Funktionen
+## So läuft eine Runde ab
 
-* **Jede Runde bestätigen:** Bei `00:00` wartet der Timer und wiederholt das Signal, bis du in der App oder in der Benachrichtigung auf **OK** tippst. **Stopp** gibt es nur in der App, mit Bestätigung.
+| Phase | Timer mit festen Intervallen | LoopTimer im Spaziergang-Modus |
+| --- | --- | --- |
+| Pause | Vorher festgelegt | Vorher festgelegt |
+| Beginn des Spaziergangs | Nach Zeitplan | Das Signal wiederholt sich, bis du auf „Spaziergang starten“ tippst |
+| Gehzeit | Vorher festgelegt | Eine Stoppuhr misst deine Gehzeit |
+| Nächste Pause | Wenn die Zeit abläuft | Wenn du auf „Spaziergang beenden“ tippst |
+
+## Standardmodus
+
+Stell zum Beispiel 30 Minuten ein. Danach wiederholt sich das Signal, bis du in der App oder der Benachrichtigung auf **OK** tippst. Dann beginnen die nächsten 30 Minuten. Das kannst du beliebig oft wiederholen.
+
+## Spaziergang-Modus
+
+1. Aktiviere den Modus unter **Einstellungen → Spaziergänge**. Wähle die Pausendauer und starte den Timer.
+2. Tippe beim Signal auf **Spaziergang starten**. Das Signal verstummt und die Stoppuhr läuft los. Auf dem Bildschirm und in der Benachrichtigung siehst du, der wievielte Spaziergang es heute ist.
+3. Tippe auf die Zielflagge **Spaziergang beenden**. LoopTimer speichert den Spaziergang und startet sofort die nächste Pause.
+
+Heute zwei Minuten gehen, morgen fünf. Die Einstellungen bleiben gleich.
+
+## Hörbücher für unterwegs
+
+Wähle einen Ordner mit Hörbüchern, Podcasts oder Musik. Die Dateien laufen der Reihe nach. Am Ziel stoppt die Wiedergabe. Beim nächsten Spaziergang springt der Player 30 Sekunden zurück, damit du wieder in die Geschichte findest.
+
+Steuere die Wiedergabe über den Miniplayer, den Sperrbildschirm oder Bluetooth-Kopfhörer. Bei Anrufen oder wenn die Kopfhörer getrennt werden, pausiert die Wiedergabe. Die Stoppuhr läuft weiter.
+
+## Deine Spaziergänge im Überblick
+
+Tippe auf das Diagrammsymbol, um Startzeit und Dauer jedes Spaziergangs zu sehen. Vergleiche die Anzahl der Spaziergänge und die gesamte Gehzeit pro Tag, Woche, Monat oder Jahr.
+
+## Wann LoopTimer hilfreich ist
+
+* Nach einer Operation oder Verletzung, wenn dir ärztlich empfohlen wurde, zwischen Gehen und Ruhe zu wechseln.
+* Für regelmäßige Spaziergänge im Alltag.
+* Beim Training und Dehnen, wenn du nach Wiederholungen trainierst.
+* Für Bildschirmpausen bei der Arbeit oder beim Lernen.
+
+## Weitere Funktionen
+
 * **Pausieren:** Pausiere den Timer und setze ihn in der App oder über die Benachrichtigung fort.
 * **Intervall einstellen:** Wähle Stunden (`00–23`), Minuten (`00–59`) und Sekunden (`00–59`) über Drehregler oder nutze eine Voreinstellung. Halte eine Voreinstellung gedrückt, um ihre Dauer zu ändern. Die letzten vier gestarteten Intervalle erscheinen unter den Voreinstellungen und lassen sich schnell wiederverwenden.
-* **Sitzung verfolgen:** Sieh die aktuelle Runde, den Wartezustand und die gesamte verstrichene Zeit.
-* **Spaziergang-Modus (optional):** in Einstellungen → Spaziergänge einschalten. Tippe nach dem Signal auf **Spaziergang starten**: Signal, Vibration und Blitz stoppen, eine Stoppuhr läuft, und der Spaziergang-Ton spielt. Die Zielflagge speichert den Spaziergang und startet die nächste Pause. Bildschirm und Benachrichtigung zeigen die Nummer des heutigen Spaziergangs.
-* **Spaziergang-Ton aus einem Ordner:** Wähle eine Melodie oder einen Ordner. Ein Ordner spielt wie ein Hörbuch: Dateien in natürlicher Reihenfolge (2 vor 10), ab der letzten Stelle, 30 Sekunden zurückgespult. Der Ton läuft als Medienwiedergabe: Lautstärketasten regeln ihn, und er geht an Kopfhörer.
-* **Spaziergang-Verlauf:** Das Diagramm-Symbol in der Kopfzeile zeigt Summen für Tag, Woche, Monat oder Jahr; Pfeile springen zu Zeiträumen mit Spaziergängen. Den ersten Wochentag wählst du in den Einstellungen. Lange tippen löscht einen Spaziergang.
 * **Signalton auswählen:** Höre Systemtöne für Alarm, Benachrichtigung und Klingelton vor oder wähle eine Audiodatei auf deinem Gerät. Ein eigener Schalter schaltet den Ton stumm, die gewählte Melodie bleibt dabei erhalten.
 * **Vibration und Blitz:** Aktiviere Vibration oder Kamerablitz für Signale. Eine Vibration kann auch getestet werden.
 * **Bildschirm steuern:** Schalte den Bildschirm beim Signal ein oder halte ihn während des Timers eingeschaltet.
 * **Anzeige und Design wählen:** 3D-Orbit oder klassische Ziffern sowie helles oder dunkles Design. Hoch- und Querformat werden unterstützt. Für jedes Design stehen sechs Farbpaletten zur Wahl.
 * **9 Sprachen:** Englisch, Russisch, Spanisch, Portugiesisch, Deutsch, Französisch, vereinfachtes Chinesisch, Hindi und Italienisch.
-* **Im Hintergrund aktiv:** Jedes Rundenende wird als Android-Wecker geplant, daher kommt das Signal auch bei ausgeschaltetem Bildschirm und im Energiesparmodus pünktlich. Ein Foreground Service hält den Timer am Laufen; schließt Android die App, stellt sich der Timer wieder her.
+* **Im Hintergrund aktiv:** Jedes Rundenende wird als Android-Wecker geplant, daher kommt das Signal auch bei ausgeschaltetem Bildschirm und im Energiesparmodus pünktlich. Ein Foreground Service hält den Timer am Laufen. Schließt Android die App, stellt sich der Timer wieder her.
+
+## Datenschutz
+
+Deine Daten bleiben auf deinem Gerät. Die App kommt ohne Internetzugriff, Konto, Werbung, Abos, In-App-Käufe und Nutzungsanalyse aus.
+
+## Installation
+
+1. **[Neueste APK herunterladen](https://github.com/SergeK76/LoopTimer/releases/latest)**
+2. Öffne die heruntergeladene APK. Erlaube bei Nachfrage die Installation aus dieser Quelle.
+3. Erlaube Benachrichtigungen und stelle den Akkuverbrauch für LoopTimer auf **Uneingeschränkt**, damit der Timer zuverlässiger im Hintergrund läuft.
+
+## Das Projekt unterstützen
+
+Gib LoopTimer auf GitHub einen Stern, empfiehl die App weiter oder [schlage eine Verbesserung vor oder melde einen Fehler](https://github.com/SergeK76/LoopTimer/issues). Mich interessiert, wie du LoopTimer nutzt.
+
+## Lizenz
+
+[GPL-3.0](LICENSE)
+
+<details>
+<summary>Für Entwickler — APK erstellen, GitHub Actions und Projektstruktur</summary>
 
 ## APK lokal erstellen
 
@@ -61,3 +113,5 @@ GitHub erstellt bei Änderungen an `main` automatisch einen Build. Veröffentlic
 * `app/src/main/res/` — Android-Ressourcen und App-Symbol.
 * `gradle/wrapper/`, `gradlew` und `gradlew.bat` — Gradle Wrapper.
 * `.github/workflows/build_apk.yml` — Workflow zum Erstellen der APK.
+
+</details>
