@@ -1,14 +1,14 @@
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md) · [**简体中文**](README.zh-CN.md)
 
-# LoopTimer — 会等你的计时器
+# WalkChime — 会等你的计时器
 
 **设好休息时间，按自己的节奏走。**
 
-LoopTimer 是一款免费的 Android 间隔计时器。休息多久由你提前设定，走多久由你当下决定。点一下终点旗，应用就会保存散步时长，开始下一轮休息倒计时。
+WalkChime 是一款免费的 Android 间隔计时器。休息多久由你提前设定，走多久由你当下决定。点一下终点旗，应用就会保存散步时长，开始下一轮休息倒计时。
 
-**[下载最新 APK](https://github.com/SergeK76/LoopTimer/releases/latest)** · Android 8.0+ · 约 13 MB · 无网络权限、无广告、无跟踪
+**[下载最新 APK](https://github.com/SergeK76/WalkChime/releases/latest)** · Android 8.0+ · 约 13 MB · 无网络权限、无广告、无跟踪
 
-## 我为什么开发 LoopTimer
+## 我为什么开发 WalkChime
 
 我身边一位亲近的人做了髋关节置换手术，正拄着拐杖重新学走路。每天需要定时起身，走一小段，再坐下来休息。休息时间是固定的，能走多久则取决于当时的身体状况。
 
@@ -16,7 +16,7 @@ LoopTimer 是一款免费的 Android 间隔计时器。休息多久由你提前�
 
 ## 一轮计时如何进行
 
-| 阶段 | 固定间隔计时器 | LoopTimer 散步模式 |
+| 阶段 | 固定间隔计时器 | WalkChime 散步模式 |
 | --- | --- | --- |
 | 休息时长 | 提前设定 | 提前设定 |
 | 开始散步 | 按计划自动开始 | 反复提醒，直到你点“开始散步” |
@@ -31,7 +31,7 @@ LoopTimer 是一款免费的 Android 间隔计时器。休息多久由你提前�
 
 1. 在 **设置 → 散步** 中开启散步模式，设好休息时长，启动计时器。
 2. 听到提醒后点 **开始散步**。提醒停止，秒表开始计时。屏幕和通知中都会显示这是今天的第几次散步。
-3. 点终点旗 **结束散步**。LoopTimer 会保存本次散步记录，立即开始下一轮休息倒计时。
+3. 点终点旗 **结束散步**。WalkChime 会保存本次散步记录，立即开始下一轮休息倒计时。
 
 今天走两分钟，明天走五分钟，都不用改设置。
 
@@ -69,13 +69,13 @@ LoopTimer 是一款免费的 Android 间隔计时器。休息多久由你提前�
 
 ## 安装
 
-1. **[下载最新 APK](https://github.com/SergeK76/LoopTimer/releases/latest)**
+1. **[下载最新 APK](https://github.com/SergeK76/WalkChime/releases/latest)**
 2. 打开下载的 APK。如果 Android 提示，请允许从该来源安装应用。
-3. 为了让计时器在后台更可靠地运行，请允许通知，并将 LoopTimer 的电池使用设置为**不受限制**。
+3. 为了让计时器在后台更可靠地运行，请允许通知，并将 WalkChime 的电池使用设置为**不受限制**。
 
 ## 支持项目
 
-欢迎在 GitHub 上为项目加星、分享给朋友，或[提出改进建议或报告问题](https://github.com/SergeK76/LoopTimer/issues)。我很想知道你平时怎么用 LoopTimer。
+欢迎在 GitHub 上为项目加星、分享给朋友，或[提出改进建议或报告问题](https://github.com/SergeK76/WalkChime/issues)。我很想知道你平时怎么用 WalkChime。
 
 ## 许可证
 
@@ -99,13 +99,13 @@ APK 将生成在 `app/build/outputs/apk/debug/app-debug.apk`。
 
 ## 从 GitHub Actions 下载 APK
 
-更新 `main` 分支时，GitHub 会自动构建。已发布的 APK 可在 [Releases](https://github.com/SergeK76/LoopTimer/releases) 下载。手动构建步骤如下：
+更新 `main` 分支时，GitHub 会自动构建。已发布的 APK 可在 [Releases](https://github.com/SergeK76/WalkChime/releases) 下载。手动构建步骤如下：
 
 1. 打开仓库的 **Actions** 标签页，选择 **Build Android APK**。
 2. 点击 **Run workflow**，选择 `main` 分支并启动构建。
-3. 构建成功后，下载 `LoopTimer_<version>` artifact，其中包含 `LoopTimer_<version>.apk`。
+3. 构建成功后，下载 `WalkChime_<version>` artifact，其中包含 `WalkChime_<version>.apk`。
 4. 在 Android 设备上解压并安装 APK。系统可能会要求允许从该来源安装应用。
-5. 为了让计时器在后台更可靠地运行，请允许通知，并将 LoopTimer 的电池使用设置为**不受限制**。
+5. 为了让计时器在后台更可靠地运行，请允许通知，并将 WalkChime 的电池使用设置为**不受限制**。
 
 ## 项目结构
 

@@ -1143,7 +1143,7 @@ object Strings {
             "channel_name" -> s.notifChannelName
             "waiting_ok" -> s.notifWaitingText
             "running_text" -> s.notifRunningText
-            "app_name" -> "LoopTimer"
+            "app_name" -> "WalkChime"
             "ok" -> s.okButton
             "stop" -> s.stopButton
             else -> ""

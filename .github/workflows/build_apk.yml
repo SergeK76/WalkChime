@@ -55,8 +55,8 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v5
         with:
-          name: LoopTimer_${{ steps.version.outputs.name }}
-          path: app/build/outputs/distribution/LoopTimer_${{ steps.version.outputs.name }}.apk
+          name: WalkChime_${{ steps.version.outputs.name }}
+          path: app/build/outputs/distribution/WalkChime_${{ steps.version.outputs.name }}.apk
           if-no-files-found: error
 
   publish:
@@ -73,7 +73,7 @@ jobs:
       - name: Download signed APK
         uses: actions/download-artifact@v5
         with:
-          name: LoopTimer_${{ needs.build.outputs.version }}
+          name: WalkChime_${{ needs.build.outputs.version }}
           path: release
 
       - name: Publish GitHub Release
@@ -96,6 +96,6 @@ jobs:
             exit 1
           fi
 
-          asset="release/LoopTimer_${APP_VERSION}.apk"
+          asset="release/WalkChime_${APP_VERSION}.apk"
           gh release create "$tag" "$asset" \
-            --target "$GITHUB_SHA" --title "LoopTimer $APP_VERSION" --generate-notes
+            --target "$GITHUB_SHA" --title "WalkChime $APP_VERSION" --generate-notes

@@ -1,14 +1,14 @@
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [**Italiano**](README.it.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md) · [简体中文](README.zh-CN.md)
 
-# LoopTimer — il timer che ti aspetta
+# WalkChime — il timer che ti aspetta
 
 **Imposta il tempo di riposo. Cammina al tuo ritmo.**
 
-Un timer a intervalli gratuito per Android. Scegli quanto riposare e cammina per tutto il tempo che vuoi. LoopTimer registra la durata della passeggiata e avvia il riposo successivo quando tocchi la bandiera di arrivo.
+Un timer a intervalli gratuito per Android. Scegli quanto riposare e cammina per tutto il tempo che vuoi. WalkChime registra la durata della passeggiata e avvia il riposo successivo quando tocchi la bandiera di arrivo.
 
-**[Scarica l’APK più recente](https://github.com/SergeK76/LoopTimer/releases/latest)** · Android 8.0+ · circa 13 MB · senza accesso a internet, pubblicità o tracciamento
+**[Scarica l’APK più recente](https://github.com/SergeK76/WalkChime/releases/latest)** · Android 8.0+ · circa 13 MB · senza accesso a internet, pubblicità o tracciamento
 
-## Perché ho creato LoopTimer
+## Perché ho creato WalkChime
 
 Una persona a me cara stava imparando di nuovo a camminare con le stampelle dopo un intervento di protesi all’anca. Doveva alzarsi regolarmente, fare qualche passo e riposarsi di nuovo. Sapevamo quanto doveva durare il riposo. La durata della passeggiata dipendeva da come si sentiva.
 
@@ -16,7 +16,7 @@ Cercavo un timer che ci ricordasse di alzarci e aspettasse la fine della passegg
 
 ## Come funziona un ciclo
 
-| Fase | Timer a intervalli fissi | LoopTimer in modalità passeggiata |
+| Fase | Timer a intervalli fissi | WalkChime in modalità passeggiata |
 | --- | --- | --- |
 | Riposo | Durata prestabilita | Durata prestabilita |
 | Inizio passeggiata | All’ora prevista | Il segnale si ripete finché non tocchi «Inizia passeggiata» |
@@ -31,7 +31,7 @@ Imposta il timer, ad esempio, su 30 minuti. Allo scadere del tempo il segnale si
 
 1. Attiva la modalità in **Impostazioni → Passeggiate**. Scegli la durata del riposo e avvia il timer.
 2. Al segnale tocca **Inizia passeggiata**. Il segnale si interrompe e parte il cronometro. Sullo schermo e nella notifica vedi il numero della passeggiata di oggi.
-3. Tocca la bandiera **Termina passeggiata**. LoopTimer salva la passeggiata e avvia subito il riposo successivo.
+3. Tocca la bandiera **Termina passeggiata**. WalkChime salva la passeggiata e avvia subito il riposo successivo.
 
 Oggi puoi camminare due minuti, domani cinque, con le stesse impostazioni.
 
@@ -45,7 +45,7 @@ Controlla la riproduzione dal mini lettore, dalla schermata di blocco o dalle cu
 
 Tocca l’icona del grafico per vedere l’ora di inizio e la durata di ogni passeggiata. Confronta il numero di passeggiate e il tempo totale di cammino per giorno, settimana, mese o anno.
 
-## Quando usare LoopTimer
+## Quando usare WalkChime
 
 * Dopo un intervento o un infortunio, se il medico consiglia di alternare camminate e riposo.
 * Per fare passeggiate regolari durante la giornata.
@@ -69,13 +69,13 @@ I dati restano sul tuo dispositivo. L’app funziona senza accesso a Internet, r
 
 ## Installazione
 
-1. **[Scarica l’APK più recente](https://github.com/SergeK76/LoopTimer/releases/latest)**
+1. **[Scarica l’APK più recente](https://github.com/SergeK76/WalkChime/releases/latest)**
 2. Apri l’APK scaricato. Se Android lo richiede, consenti l’installazione da questa fonte.
-3. Per migliorare il funzionamento in background, consenti le notifiche e imposta l’uso della batteria di LoopTimer su **Senza restrizioni**.
+3. Per migliorare il funzionamento in background, consenti le notifiche e imposta l’uso della batteria di WalkChime su **Senza restrizioni**.
 
 ## Sostieni il progetto
 
-Lascia una stella su GitHub, condividi l’app o [proponi un miglioramento o segnala un problema](https://github.com/SergeK76/LoopTimer/issues). Mi piacerebbe sapere come usi LoopTimer.
+Lascia una stella su GitHub, condividi l’app o [proponi un miglioramento o segnala un problema](https://github.com/SergeK76/WalkChime/issues). Mi piacerebbe sapere come usi WalkChime.
 
 ## Licenza
 
@@ -99,13 +99,13 @@ L’APK firmato si trova in `app/build/outputs/distribution/`.
 
 ## Scaricare l’APK da GitHub Actions
 
-GitHub avvia la compilazione automaticamente quando aggiorni `main`. Gli APK pubblicati sono disponibili in [Releases](https://github.com/SergeK76/LoopTimer/releases). Per avviare una compilazione manuale:
+GitHub avvia la compilazione automaticamente quando aggiorni `main`. Gli APK pubblicati sono disponibili in [Releases](https://github.com/SergeK76/WalkChime/releases). Per avviare una compilazione manuale:
 
 1. Apri la scheda **Actions** e seleziona **Build Android APK**.
 2. Fai clic su **Run workflow**, scegli il branch `main` e avvia la compilazione.
-3. Dopo la compilazione riuscita, scarica l’artefatto `LoopTimer_<version>`. Contiene `LoopTimer_<version>.apk`.
+3. Dopo la compilazione riuscita, scarica l’artefatto `WalkChime_<version>`. Contiene `WalkChime_<version>.apk`.
 4. Estrai l’archivio sul dispositivo Android e installa l’APK. Android potrebbe chiederti di consentire l’installazione da questa fonte.
-5. Per migliorare il funzionamento in background, consenti le notifiche e imposta l’uso della batteria di LoopTimer su **Senza restrizioni**.
+5. Per migliorare il funzionamento in background, consenti le notifiche e imposta l’uso della batteria di WalkChime su **Senza restrizioni**.
 
 ## Struttura del progetto
 

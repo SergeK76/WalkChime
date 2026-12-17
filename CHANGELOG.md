@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4
+
+- LoopTimer is now WalkChime. Install WalkChime_1.4.apk over your existing installation to keep settings and walk history.
+- Start a walk before the rest timer ends and adjust audio playback speed from 0.5x to 2x.
+- Daily walk history shows seconds. The selected period is highlighted in bold.
+
 ## 1.3
 
 - Walk mini player: while a walk plays sound from a folder, the walk screen shows the file title, its number in the folder, the position and length, and buttons for previous file, back 15 s, pause/play, forward 15 s and next file. In portrait the player sits above the walk card, away from "Finish walk"; in landscape it is a full-width bar at the bottom.

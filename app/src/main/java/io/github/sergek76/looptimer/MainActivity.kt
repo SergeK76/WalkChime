@@ -813,7 +813,7 @@ fun LoopTimerScreen(
                         when {
                             showWalkHistory -> strings.walkHistoryTitle
                             showSettings -> strings.settingsTitle
-                            else -> "LoopTimer"
+                            else -> "WalkChime"
                         },
                         fontWeight = FontWeight.SemiBold
                     )
@@ -2980,7 +2980,7 @@ private fun VersionFooter(onSecret: () -> Unit) {
     var taps by remember { mutableIntStateOf(0) }
     var lastTap by remember { mutableLongStateOf(0L) }
     Text(
-        text = "LoopTimer $version",
+        text = "WalkChime $version",
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
         textAlign = TextAlign.Center,

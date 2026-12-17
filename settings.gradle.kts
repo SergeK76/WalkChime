@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "LoopTimer"
+rootProject.name = "WalkChime"
 include(":app")

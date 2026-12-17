@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.sergek76.looptimer"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.3"
+        versionCode = 6
+        versionName = "1.4"
     }
 
     signingConfigs {
@@ -48,7 +48,7 @@ android {
     }
 }
 
-val releaseApkName = "LoopTimer_${android.defaultConfig.versionName}.apk"
+val releaseApkName = "WalkChime_${android.defaultConfig.versionName}.apk"
 
 tasks.register<Sync>("prepareReleaseApk") {
     dependsOn("assembleRelease")

@@ -1,14 +1,14 @@
 [**English**](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md) · [简体中文](README.zh-CN.md)
 
-# LoopTimer — the timer that waits for you
+# WalkChime — the timer that waits for you
 
 **Time your rest. Move at your own pace.**
 
-A free interval timer for Android. Set your rest time and walk for as long as you like. LoopTimer logs your walk and starts the next countdown when you tap the finish flag.
+A free interval timer for Android. Set your rest time and walk for as long as you like. WalkChime logs your walk and starts the next countdown when you tap the finish flag.
 
-**[Download the latest APK](https://github.com/SergeK76/LoopTimer/releases/latest)** · Android 8.0+ · about 13 MB · no internet access, ads, or tracking
+**[Download the latest APK](https://github.com/SergeK76/WalkChime/releases/latest)** · Android 8.0+ · about 13 MB · no internet access, ads, or tracking
 
-## Why I built LoopTimer
+## Why I built WalkChime
 
 Someone close to me was learning to walk on crutches after a hip replacement. The routine was simple. Get up regularly, walk a little, then rest again. We knew how long each rest should last. Walking time depended on how they felt that day.
 
@@ -16,7 +16,7 @@ I wanted a timer that would remind us to get up, then wait for the walk to end. 
 
 ## How a round works
 
-| Stage | Fixed interval timer | LoopTimer in walk mode |
+| Stage | Fixed interval timer | WalkChime in walk mode |
 | --- | --- | --- |
 | Rest | Set in advance | Set in advance |
 | Start walking | On schedule | The alert repeats until you tap Start walk |
@@ -31,7 +31,7 @@ Set the timer for 30 minutes, for example. When time runs out, the alert repeats
 
 1. Turn on walk mode in **Settings → Walks**. Choose a rest interval and start the timer.
 2. When the alert sounds, tap **Start walk**. The alert stops and the stopwatch starts. The screen and notification show today’s walk number.
-3. Tap the **Finish walk** flag. LoopTimer saves the walk and starts your next rest immediately.
+3. Tap the **Finish walk** flag. WalkChime saves the walk and starts your next rest immediately.
 
 Walk for two minutes today and five tomorrow with the same settings.
 
@@ -45,7 +45,7 @@ Use the mini player, lock screen or Bluetooth headphones to control playback. Au
 
 Tap the chart icon to see when each walk started and how long it lasted. Compare walk counts and total walking time by day, week, month or year.
 
-## When to use LoopTimer
+## When to use WalkChime
 
 * During recovery if your clinician recommends alternating walks and rest after surgery or injury.
 * For regular walks to get moving throughout the day.
@@ -69,13 +69,13 @@ Your data stays on your device. The app works without internet access, accounts,
 
 ## Installation
 
-1. **[Download the latest APK](https://github.com/SergeK76/LoopTimer/releases/latest)**
+1. **[Download the latest APK](https://github.com/SergeK76/WalkChime/releases/latest)**
 2. Open the downloaded APK. If Android asks, allow installation from this source.
-3. For more reliable background timing, allow notifications and set LoopTimer's battery use to **Unrestricted** in Android settings.
+3. For more reliable background timing, allow notifications and set WalkChime's battery use to **Unrestricted** in Android settings.
 
 ## Support the project
 
-Star the project on GitHub, share it with a friend or [suggest a feature or report a bug](https://github.com/SergeK76/LoopTimer/issues). I’d love to hear how you use LoopTimer.
+Star the project on GitHub, share it with a friend or [suggest a feature or report a bug](https://github.com/SergeK76/WalkChime/issues). I’d love to hear how you use WalkChime.
 
 ## License
 
@@ -99,13 +99,13 @@ Find the signed APK in `app/build/outputs/distribution/`.
 
 ## Download an APK from GitHub Actions
 
-GitHub builds automatically when changes reach `main`. Download published APKs from [Releases](https://github.com/SergeK76/LoopTimer/releases). To run a build manually:
+GitHub builds automatically when changes reach `main`. Download published APKs from [Releases](https://github.com/SergeK76/WalkChime/releases). To run a build manually:
 
 1. Open the repository's **Actions** tab and select **Build Android APK**.
 2. Click **Run workflow**, choose the `main` branch, and start the run.
-3. After a successful run, download the `LoopTimer_<version>` artifact. It contains `LoopTimer_<version>.apk`.
+3. After a successful run, download the `WalkChime_<version>` artifact. It contains `WalkChime_<version>.apk`.
 4. Extract the archive on your Android device and install the APK. Android may ask you to allow installation from that source.
-5. For more reliable background timing, allow notifications and set LoopTimer's battery use to **Unrestricted** in Android settings.
+5. For more reliable background timing, allow notifications and set WalkChime's battery use to **Unrestricted** in Android settings.
 
 ## Project layout
 
