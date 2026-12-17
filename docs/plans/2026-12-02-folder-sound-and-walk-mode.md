@@ -27,7 +27,7 @@
 - Комментарии в коде пиши на русском, в стиле существующих.
 - Номер версии (`versionName` в `app/build.gradle.kts`) не меняй.
 
-**Команда проверки** (из корня репо `/Users/sergio/Documents/MySoft/LoopTimer`):
+**Команда проверки** (из корня репо `/Users/sergio/Documents/MySoft/WalkChime`):
 
 ```bash
 export ANDROID_HOME=~/Library/Android/sdk && ./gradlew --offline testDebugUnitTest assembleDebug -q; echo "EXIT=$?"
